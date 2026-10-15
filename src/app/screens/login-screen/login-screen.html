@@ -1,10 +1,32 @@
-<div class="container">
-  <h1>Iniciar Sesión</h1>
-  <h2>Bienvenido al sistema</h2>
-  <h2>Este es un ejemplo de prueba para verificar si sirven los estilos</h2>
+<section class="login-new">
+  <div class="login-container">
+    <!-- Section Left: Form -->
+    <div class="login-form-section">
+      <div class="login-brand">
+        <img src="/assets/images/escudoB.png" alt="Logo BUAP" class="logo-buap" />
+        <span class="brand-title">Sistema Escolar</span>
+      </div>
 
-  <div class="container">
-    <h2>Booststrap</h2>
-    <br>
+      <h2 class="login-title">Iniciar sesión</h2>
+      <p class="login-subtitle">Ingresa los datos que registraste</p>
+
+      <!-- Aquí vamos a colocar el formulario de inicio de sesión -->
+      <form (ngSubmit)="login()" class="login-form" #form="ngForm">
+        <!-- Se agregan los inputs para el correo y la contraseña, con validaciones de Angular -->
+        <!-- Campo para el correo electrónico -->
+         <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input type="email"  
+                   [(ngModel)]="username"
+                   name="username"
+                   class="form-control"
+                   id="email"
+                   placeholder="" 
+                   required 
+                   email 
+                  />
+         </div>
+      </form>
+    </div>
   </div>
-</div>
+</section>
