@@ -1,8 +1,101 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { DatosMaestro } from '../interfaces/usuarios.interfaces';
+import { ValidatorService } from './tools/validator-service';
+import { ErrorsService } from './tools/errors-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MaestrosService {
-  
+
+  // Inyectar los servicios de validación y mensajes de error
+  private validatorService = inject(ValidatorService);
+  private errorsService = inject(ErrorsService);
+
+  // Inicializar los campos del maestro
+  public esquemaMaestro(): DatosMaestro {
+    return {
+      id: 0,
+      id_trabajador: null as any,
+      first_name: '',
+      last_name: '',
+      email: '',
+      fecha_nacimiento: '',
+      telefono: '',
+      rfc: '',
+      cubiculo: '',
+      area_investigacion: null as any
+    };
+  }
+
+  // Método para validar los datos del maestro
+public validarMaestro(data: DatosMaestro): any {
+  let error: any = {};
+
+  // Validar ID del trabajador
+  if (!this.validatorService.required(data.id_trabajador)) {
+    error.id_trabajador = this.errorsService.required;
+  } else if (!this.validatorService.digits(data.id_trabajador)) {
+    error.id_trabajador = this.errorsService.numeric;
+  }
+
+  // Validar nombre
+  if (!this.validatorService.required(data.first_name)) {
+    error.first_name = this.errorsService.required;
+  } else if (!this.validatorService.words(data.first_name)) {
+    error.first_name = this.errorsService.generic;
+  }
+
+  // Validar apellidos
+  if (!this.validatorService.required(data.last_name)) {
+    error.last_name = this.errorsService.required;
+  } else if (!this.validatorService.words(data.last_name)) {
+    error.last_name = this.errorsService.generic;
+  }
+
+  // Validar correo electrónico
+  if (!this.validatorService.required(data.email)) {
+    error.email = this.errorsService.required;
+  } else if (!this.validatorService.email(data.email)) {
+    error.email = this.errorsService.email;
+  }
+
+  // Validar fecha de nacimiento
+  if (!this.validatorService.required(data.fecha_nacimiento)) {
+    error.fecha_nacimiento = this.errorsService.required;
+  } else if (!this.validatorService.date(data.fecha_nacimiento)) {
+    error.fecha_nacimiento = this.errorsService.betweenDate;
+  }
+
+  // Validar teléfono
+  if (!this.validatorService.required(data.telefono)) {
+    error.telefono = this.errorsService.required;
+  } else if (!this.validatorService.phone(data.telefono)) {
+    error.telefono = 'El teléfono debe contener exactamente 10 dígitos numéricos';
+  }
+
+  // Validar RFC
+  const rfcRegex = /^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$/i;
+
+  if (!this.validatorService.required(data.rfc)) {
+    error.rfc = this.errorsService.required;
+  } else if (!rfcRegex.test(data.rfc)) {
+    error.rfc = 'El RFC debe tener un formato válido de 12 o 13 caracteres';
+  }
+
+  // Validar cubículo
+  if (!this.validatorService.required(data.cubiculo)) {
+    error.cubiculo = this.errorsService.required;
+  }
+
+  // Validar área de investigación
+  if (!this.validatorService.required(data.area_investigacion)) {
+    error.area_investigacion = this.errorsService.required;
+  } else if (!this.validatorService.numeric(data.area_investigacion)) {
+    error.area_investigacion = this.errorsService.numeric;
+  }
+
+  return error;
+}
+
 }

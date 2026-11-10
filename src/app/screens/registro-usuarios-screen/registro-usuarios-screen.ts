@@ -3,7 +3,7 @@ import { SHARED_IMPORTS } from '../../shared/shared.imports';
 import { AuthService } from '../../services/auth-service';
 import { Location } from '@angular/common';
 import { RegistroAdmin } from '../../partials/registro-admin/registro-admin';
-import { RegistroAlumnos } from '../../partials/registro-alumnos/registro-alumnos';
+import { RegistroAlumnos } from '../../partials/resgistro-alumnos/registro-alumnos';
 import { RegistroMaestros } from '../../partials/registro-maestros/registro-maestros';
 
 @Component({

@@ -19,10 +19,10 @@ export class ValidatorService {
     return (input.length >= size);
   }
 
-  //Validación para el email con formato correcto
+  // Validación para el email con formato correcto
   email(input: any) {
-    const regEx = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return Boolean(input && input.match(regEx));
+  const regEx = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+  return Boolean(input && regEx.test(input));
   }
 
   //Validación para fechas con formato correcto
@@ -42,6 +42,18 @@ export class ValidatorService {
   //Validación para campos numéricos
   numeric(input: any) {
     return (!isNaN(parseFloat(input)) && isFinite(input));
+  }
+
+  // Validación para teléfonos de exactamente 10 dígitos
+  phone(input: any) {
+  const regEx = /^[0-9]{10}$/;
+  return regEx.test(input);
+  }
+
+  // Validación para campos que aceptan solamente números enteros
+  digits(input: any) {
+  const regEx = /^[0-9]+$/;
+  return regEx.test(input);
   }
 
   //Validación para campos numéricos con decimales

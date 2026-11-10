@@ -34,7 +34,7 @@ export interface DatosMaestro {
 // Interfaz datos de usuario de alumno
 export interface DatosAlumno {
   id: number;
-  matricula: number;
+  matricula: string;
   first_name: string;
   last_name: string;
   email: string;
