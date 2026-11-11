@@ -17,6 +17,7 @@ export interface DatosAdministrador {
   edad: number;
   ocupacion: string;
 }
+
 // Interfaz datos de usuario de maestro
 export interface DatosMaestro {
   id: number;
@@ -24,11 +25,14 @@ export interface DatosMaestro {
   first_name: string;
   last_name: string;
   email: string;
+  password: string;
+  confirmar_password: string;
   fecha_nacimiento: string;
   telefono: string;
   rfc: string;
   cubiculo: string;
   area_investigacion: number;
+  materias: string[];
 }
 
 // Interfaz datos de usuario de alumno
@@ -38,6 +42,8 @@ export interface DatosAlumno {
   first_name: string;
   last_name: string;
   email: string;
+  password: string;
+  confirmar_password: string;
   fecha_nacimiento: string;
   curp: string;
   rfc: string;

@@ -20,6 +20,8 @@ export class AlumnosService {
       first_name: '',
       last_name: '',
       email: '',
+      password: '',
+      confirmar_password: '',
       fecha_nacimiento: '',
       curp: '',
       rfc: '',
@@ -62,6 +64,20 @@ export class AlumnosService {
     } else if (!this.validatorService.email(data.email)) {
       error.email = this.errorsService.email;
     }
+
+      // Validar contraseña
+  if (!this.validatorService.required(data.password)) {
+    error.password = this.errorsService.required;
+  } else if (data.password.length < 8) {
+    error.password = 'La contraseña debe tener al menos 8 caracteres';
+  }
+
+  // Validar confirmación de contraseña
+  if (!this.validatorService.required(data.confirmar_password)) {
+    error.confirmar_password = this.errorsService.required;
+  } else if (data.password !== data.confirmar_password) {
+    error.confirmar_password = 'Las contraseñas no coinciden';
+  }
 
     // Validar fecha de nacimiento
     if (!this.validatorService.required(data.fecha_nacimiento)) {

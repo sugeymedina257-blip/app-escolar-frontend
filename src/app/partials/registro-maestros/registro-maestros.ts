@@ -23,7 +23,22 @@ export class RegistroMaestros implements OnInit {
   public maestro: DatosMaestro = {} as DatosMaestro;
   public errors: any = {};
   public editar: boolean = false;
+  // Mostrar u ocultar contraseñas
+  public mostrarPassword: boolean = false;
+  public mostrarConfirmarPassword: boolean = false;
   public idUser: number = 0;
+  public listaMaterias: string[] = [
+  'Aplicaciones Web',
+  'Programación 1',
+  'Bases de datos',
+  'Tecnologías Web',
+  'Minería de datos',
+  'Desarrollo móvil',
+  'Estructuras de datos',
+  'Administración de redes',
+  'Ingeniería de Software',
+  'Administración de S.O.'
+  ];
 
   constructor() { }
 
@@ -67,4 +82,21 @@ export class RegistroMaestros implements OnInit {
       event.preventDefault();
     }
   }
+
+  public seleccionarMateria(materia: string, seleccionada: boolean): void {
+  if (seleccionada) {
+    if (!this.maestro.materias.includes(materia)) {
+      this.maestro.materias.push(materia);
+    }
+  } else {
+    this.maestro.materias = this.maestro.materias.filter(
+      (item) => item !== materia
+    );
+  }
+}
+
+public materiaSeleccionada(materia: string): boolean {
+  return this.maestro.materias.includes(materia);
+}
+
 }

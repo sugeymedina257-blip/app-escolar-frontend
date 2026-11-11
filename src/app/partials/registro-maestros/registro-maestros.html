@@ -70,18 +70,78 @@
         <div class="invalid-feedback">{{ errors.email }}</div>
       }
 
-      <!-- Fecha de nacimiento -->
-    <mat-form-field class="mat-input" appearance="outline">
-    <mat-label>Fecha de nacimiento</mat-label>
+            <!-- Contraseña -->
+      <mat-form-field class="mat-input" appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          [(ngModel)]="maestro.password"
+          name="password"
+          placeholder="Escribe tu contraseña"
+          [type]="mostrarPassword ? 'text' : 'password'"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="mostrarPassword = !mostrarPassword"
+          aria-label="Mostrar u ocultar contraseña"
+        >
+          <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+      @if (errors.password) {
+        <div class="invalid-feedback">{{ errors.password }}</div>
+      }
 
-    <input
-     matInput
-        type="date"
-        [(ngModel)]="maestro.fecha_nacimiento"
-        name="fecha_nacimiento"
-        (click)="abrirCalendario($event)"
-    />
-    </mat-form-field>
+      <!-- Confirmar contraseña -->
+      <mat-form-field class="mat-input" appearance="outline">
+        <mat-label>Confirmar contraseña</mat-label>
+        <input
+          matInput
+          [(ngModel)]="maestro.confirmar_password"
+          name="confirmar_password"
+          placeholder="Confirma tu contraseña"
+          [type]="mostrarConfirmarPassword ? 'text' : 'password'"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="mostrarConfirmarPassword = !mostrarConfirmarPassword"
+          aria-label="Mostrar u ocultar confirmación de contraseña"
+        >
+          <mat-icon>{{ mostrarConfirmarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+      @if (errors.confirmar_password) {
+        <div class="invalid-feedback">{{ errors.confirmar_password }}</div>
+      }
+
+      <!-- Fecha de nacimiento -->
+      <mat-form-field class="mat-input" appearance="outline">
+  <mat-label>Fecha de nacimiento</mat-label>
+
+  <input
+    matInput
+    type="date"
+    [(ngModel)]="maestro.fecha_nacimiento"
+    name="fecha_nacimiento"
+    #fechaInput
+  />
+
+  <button
+    mat-icon-button
+    matSuffix
+    type="button"
+    aria-label="Abrir calendario"
+    (click)="fechaInput.showPicker()"
+  >
+    <mat-icon>calendar_today</mat-icon>
+  </button>
+</mat-form-field>
+
+    
 
     @if (errors.fecha_nacimiento) {
      <div class="invalid-feedback">{{ errors.fecha_nacimiento }}</div>
@@ -149,6 +209,35 @@
       @if (errors.area_investigacion) {
         <div class="invalid-feedback">{{ errors.area_investigacion }}</div>
       }
+      
+      
+      <!-- Materias a impartir -->
+       <div class="materias-container">
+
+      <label class="title-user">
+       Selecciona las materias a impartir
+      </label>
+
+      <div class="materias-lista">
+     @for (materia of listaMaterias; track materia) {
+       <label class="materia-opcion">
+          <input
+            type="checkbox"
+            [checked]="materiaSeleccionada(materia)"
+            (change)="seleccionarMateria(materia, $any($event.target).checked)"
+          />
+          {{ materia }}
+        </label>
+      }
+    </div>
+
+  </div>
+
+  @if (errors.materias) {
+    <div class="invalid-feedback">{{ errors.materias }}</div>
+  }
+
+    
 
       <!-- Botones -->
       <div class="section-buttons">

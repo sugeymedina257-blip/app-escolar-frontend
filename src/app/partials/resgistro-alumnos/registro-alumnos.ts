@@ -20,10 +20,14 @@ export class RegistroAlumnos implements OnInit {
   private location = inject(Location);
   private alumnosService = inject(AlumnosService);
 
-  public alumno: DatosAlumno = {} as DatosAlumno;
-  public errors: any = {};
-  public editar: boolean = false;
-  public idUser: number = 0;
+    public alumno: DatosAlumno = {} as DatosAlumno;
+    public errors: any = {};
+    public editar: boolean = false;
+    public idUser: number = 0;
+
+    // Mostrar u ocultar contraseñas
+    public mostrarPassword: boolean = false;
+    public mostrarConfirmarPassword: boolean = false;
 
   constructor() { }
 

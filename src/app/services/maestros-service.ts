@@ -14,19 +14,22 @@ export class MaestrosService {
 
   // Inicializar los campos del maestro
   public esquemaMaestro(): DatosMaestro {
-    return {
-      id: 0,
-      id_trabajador: null as any,
-      first_name: '',
-      last_name: '',
-      email: '',
-      fecha_nacimiento: '',
-      telefono: '',
-      rfc: '',
-      cubiculo: '',
-      area_investigacion: null as any
-    };
-  }
+  return {
+    id: 0,
+    id_trabajador: null as any,
+    first_name: '',
+    last_name: '',
+    email: '',
+    password: '',
+    confirmar_password: '',
+    fecha_nacimiento: '',
+    telefono: '',
+    rfc: '',
+    cubiculo: '',
+    area_investigacion: null as any,
+    materias: []
+  };
+}
 
   // Método para validar los datos del maestro
 public validarMaestro(data: DatosMaestro): any {
@@ -58,6 +61,20 @@ public validarMaestro(data: DatosMaestro): any {
     error.email = this.errorsService.required;
   } else if (!this.validatorService.email(data.email)) {
     error.email = this.errorsService.email;
+  }
+
+    // Validar contraseña
+  if (!this.validatorService.required(data.password)) {
+    error.password = this.errorsService.required;
+  } else if (data.password.length < 8) {
+    error.password = 'La contraseña debe tener al menos 8 caracteres';
+  }
+
+  // Validar confirmación de contraseña
+  if (!this.validatorService.required(data.confirmar_password)) {
+    error.confirmar_password = this.errorsService.required;
+  } else if (data.password !== data.confirmar_password) {
+    error.confirmar_password = 'Las contraseñas no coinciden';
   }
 
   // Validar fecha de nacimiento
@@ -93,6 +110,11 @@ public validarMaestro(data: DatosMaestro): any {
     error.area_investigacion = this.errorsService.required;
   } else if (!this.validatorService.numeric(data.area_investigacion)) {
     error.area_investigacion = this.errorsService.numeric;
+  }
+
+  // Validar materias
+  if (!data.materias || data.materias.length === 0) {
+    error.materias = 'Debes seleccionar al menos una materia';
   }
 
   return error;
