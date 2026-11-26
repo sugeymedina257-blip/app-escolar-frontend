@@ -3,6 +3,7 @@ import { SHARED_IMPORTS } from '../../shared/shared.imports';
 import { Location } from '@angular/common';
 import { MaestrosService } from '../../services/maestros-service';
 import { DatosMaestro } from '../../interfaces/usuarios.interfaces';
+import { NotificationService } from '../../services/tools/notification-service';
 
 @Component({
   selector: 'app-registro-maestros',
@@ -19,6 +20,7 @@ export class RegistroMaestros implements OnInit {
 
   private location = inject(Location);
   private maestrosService = inject(MaestrosService);
+  private notificationService = inject(NotificationService);
 
   public maestro: DatosMaestro = {} as DatosMaestro;
   public errors: any = {};
@@ -42,10 +44,12 @@ export class RegistroMaestros implements OnInit {
 
   constructor() { }
 
-  ngOnInit(): void {
-    this.maestro = this.maestrosService.esquemaMaestro();
-    console.log('Datos del maestro:', this.maestro);
-  }
+ ngOnInit(): void {
+  this.maestro = this.maestrosService.esquemaMaestro();
+  this.maestro.rol = this.rol;
+
+  console.log('Datos del maestro:', this.maestro);
+}
 
   public abrirCalendario(event: MouseEvent): void {
     const input = event.currentTarget as HTMLInputElement;
@@ -60,16 +64,36 @@ export class RegistroMaestros implements OnInit {
   }
 
   public registrar(): void {
-    this.errors = {};
-    this.errors = this.maestrosService.validarMaestro(this.maestro);
-    console.log('Errores de validación:', this.errors);
+  this.errors = {};
+  this.errors = this.maestrosService.validarMaestro(this.maestro);
 
-    if (Object.keys(this.errors).length > 0) {
-      return;
-    }
+  console.log('Errores de validación:', this.errors);
 
-    // TODO backend
+  if (Object.keys(this.errors).length > 0) {
+    return;
   }
+
+  if (this.maestro.password !== this.maestro.confirmar_password) {
+    this.errors['confirmar_password'] = 'Las contraseñas no coinciden';
+    this.notificationService.error('Las contraseñas no coinciden');
+    this.maestro.password = '';
+    this.maestro.confirmar_password = '';
+    return;
+  }
+
+  this.maestrosService.registrarMaestro(this.maestro).subscribe(
+    (response) => {
+      console.log('Respuesta del backend:', response);
+      this.notificationService.success('Maestro registrado correctamente');
+      this.regresar();
+    },
+    (error) => {
+      console.error('Error al registrar el maestro:', error);
+      this.notificationService.error('Error al registrar el maestro');
+    }
+  );
+}
+  
 
   public actualizar(): void {
 

@@ -2,6 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { DatosMaestro } from '../interfaces/usuarios.interfaces';
 import { ValidatorService } from './tools/validator-service';
 import { ErrorsService } from './tools/errors-service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AuthService } from './auth-service';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +15,16 @@ export class MaestrosService {
   // Inyectar los servicios de validación y mensajes de error
   private validatorService = inject(ValidatorService);
   private errorsService = inject(ErrorsService);
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
+
+
+  private getAuthHeaders(): HttpHeaders {
+  const token = this.authService.getSessionToken();
+  return token
+    ? new HttpHeaders({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` })
+    : new HttpHeaders({ 'Content-Type': 'application/json' });
+  }
 
   // Inicializar los campos del maestro
   public esquemaMaestro(): DatosMaestro {
@@ -27,9 +41,10 @@ export class MaestrosService {
     rfc: '',
     cubiculo: '',
     area_investigacion: null as any,
-    materias: []
+    materias: [],
+    rol: ''
   };
-}
+  }
 
   // Método para validar los datos del maestro
 public validarMaestro(data: DatosMaestro): any {
@@ -118,6 +133,15 @@ public validarMaestro(data: DatosMaestro): any {
   }
 
   return error;
+}
+
+// Método para registrar un nuevo maestro en el backend
+public registrarMaestro(data: DatosMaestro): Observable<any> {
+  return this.http.post<any>(
+    `${environment.url_api}/maestros/`,
+    data,
+    { headers: this.getAuthHeaders() }
+  );
 }
 
 }

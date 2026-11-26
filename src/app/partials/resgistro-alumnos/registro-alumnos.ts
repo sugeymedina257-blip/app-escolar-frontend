@@ -3,6 +3,7 @@ import { SHARED_IMPORTS } from '../../shared/shared.imports';
 import { Location } from '@angular/common';
 import { AlumnosService } from '../../services/alumnos-service';
 import { DatosAlumno } from '../../interfaces/usuarios.interfaces';
+import { NotificationService } from '../../services/tools/notification-service';
 
 @Component({
   selector: 'app-registro-alumnos',
@@ -19,6 +20,7 @@ export class RegistroAlumnos implements OnInit {
 
   private location = inject(Location);
   private alumnosService = inject(AlumnosService);
+  private notificationService = inject(NotificationService);
 
     public alumno: DatosAlumno = {} as DatosAlumno;
     public errors: any = {};
@@ -41,17 +43,36 @@ export class RegistroAlumnos implements OnInit {
   }
 
   public registrar(): void {
-    this.errors = {};
-    this.errors = this.alumnosService.validarAlumno(this.alumno);
+  this.errors = {};
+  this.errors = this.alumnosService.validarAlumno(this.alumno);
 
-    console.log('Errores de validación:', this.errors);
+  console.log('Errores de validación:', this.errors);
 
-    if (Object.keys(this.errors).length > 0) {
-      return;
-    }
-
-    // TODO backend
+  if (Object.keys(this.errors).length > 0) {
+    return;
   }
+
+  if (this.alumno.password !== this.alumno.confirmar_password) {
+    this.errors['confirmar_password'] = 'Las contraseñas no coinciden';
+    this.notificationService.error('Las contraseñas no coinciden');
+    this.alumno.password = '';
+    this.alumno.confirmar_password = '';
+    return;
+  }
+
+  this.alumnosService.registrarAlumno(this.alumno).subscribe(
+    (response) => {
+      console.log('Respuesta del backend:', response);
+      this.notificationService.success('Alumno registrado correctamente');
+      this.regresar();
+    },
+    (error) => {
+      console.error('Error al registrar el alumno:', error);
+      this.notificationService.error('Error al registrar el alumno');
+    }
+  );
+}
+  
 
   public actualizar(): void {
 

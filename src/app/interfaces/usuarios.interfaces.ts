@@ -20,6 +20,7 @@ export interface DatosAdministrador {
 
 // Interfaz datos de usuario de maestro
 export interface DatosMaestro {
+  rol: string;
   id: number;
   id_trabajador: number;
   first_name: string;

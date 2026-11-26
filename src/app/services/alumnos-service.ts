@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { DatosAlumno } from '../interfaces/usuarios.interfaces';
 import { ValidatorService } from './tools/validator-service';
 import { ErrorsService } from './tools/errors-service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AuthService } from './auth-service';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +15,22 @@ export class AlumnosService {
 
   private validatorService = inject(ValidatorService);
   private errorsService = inject(ErrorsService);
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
+  private getAuthHeaders(): HttpHeaders {
+  const token = this.authService.getSessionToken();
+
+  return token
+    ? new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      })
+    : new HttpHeaders({
+        'Content-Type': 'application/json'
+      });
+}
+  
   // Inicializar los campos del alumno
   public esquemaAlumno(): DatosAlumno {
     return {
@@ -86,8 +105,9 @@ export class AlumnosService {
       error.fecha_nacimiento = this.errorsService.betweenDate;
     }
 
-    // Validar CURP: 18 caracteres y estructura
-    const curpRegex = /^[A-Z][AEIOU][A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9][0-9]$/i;
+      // Validar CURP: 18 caracteres y estructura
+      const curpRegex = /^[A-Z][AEIOU][A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9][0-9]$/i;
+    
 
     if (!this.validatorService.required(data.curp)) {
       error.curp = this.errorsService.required;
@@ -131,4 +151,13 @@ export class AlumnosService {
 
     return error;
   }
+
+  // Método para registrar un nuevo alumno en el backend
+public registrarAlumno(data: DatosAlumno): Observable<any> {
+  return this.http.post<any>(
+    `${environment.url_api}/alumnos/`,
+    data,
+    { headers: this.getAuthHeaders() }
+  );
+}
 }
