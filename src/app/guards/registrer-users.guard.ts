@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth-service';
 
 // Controla quién puede acceder al formulario de registro de usuarios.
@@ -26,4 +26,12 @@ export const registerGuard: CanActivateFn = () => {
    * Devolvemos un UrlTree para que Angular realice la redirección directamente.
    */
   return router.createUrlTree(['/home']);
+};
+// Permite que la ruta de registro público coincida
+// únicamente cuando no existe una sesión iniciada.
+export const publicRegisterMatch: CanMatchFn = () => {
+  const authService = inject(AuthService);
+  const token = authService.getSessionToken();
+
+  return !token?.trim();
 };

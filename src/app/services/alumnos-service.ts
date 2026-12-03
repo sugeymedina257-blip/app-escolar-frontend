@@ -1,6 +1,6 @@
 
 import { Injectable, inject } from '@angular/core';
-import { DatosAlumno } from '../interfaces/usuarios.interfaces';
+import { DatosAlumno, AlumnoApi } from '../interfaces/usuarios.interfaces';
 import { ValidatorService } from './tools/validator-service';
 import { ErrorsService } from './tools/errors-service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -157,6 +157,14 @@ public registrarAlumno(data: DatosAlumno): Observable<any> {
   return this.http.post<any>(
     `${environment.url_api}/alumnos/`,
     data,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
+// Método para obtener la lista de alumnos registrados
+public obtenerListaAlumnos(): Observable<AlumnoApi[]> {
+  return this.http.get<AlumnoApi[]>(
+    `${environment.url_api}/lista-alumnos/`,
     { headers: this.getAuthHeaders() }
   );
 }

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { DatosMaestro } from '../interfaces/usuarios.interfaces';
+import { DatosMaestro, MaestroApi } from '../interfaces/usuarios.interfaces';
 import { ValidatorService } from './tools/validator-service';
 import { ErrorsService } from './tools/errors-service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -144,4 +144,11 @@ public registrarMaestro(data: DatosMaestro): Observable<any> {
   );
 }
 
+// Método para obtener la lista de maestros registrados
+public obtenerListaMaestros(): Observable<MaestroApi[]> {
+  return this.http.get<MaestroApi[]>(
+    `${environment.url_api}/lista-maestros/`,
+    { headers: this.getAuthHeaders() }
+  );
+}
 }
