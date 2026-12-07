@@ -122,6 +122,32 @@ export class MaestrosScreen implements OnInit {
   }
 
   public delete(idMaestro: number, idUsuario: number): void {
-    // Pendiente: confirmar y llamar al servicio de eliminación
+  const userId = Number(this.authService.getUserId());
+
+  if (this.rol !== 'administrador') {
+    this.notificationService.error('No tienes permisos para eliminar maestros');
+    return;
   }
+
+  if (userId === idUsuario) {
+    this.notificationService.error('No puedes eliminar tu propio registro');
+    return;
+  }
+
+  const confirmar = confirm('¿Estás seguro de que deseas eliminar este maestro?');
+
+  if (!confirmar) {
+    return;
+  }
+
+  this.maestrosService.eliminarMaestro(idMaestro).subscribe({
+    next: () => {
+      this.notificationService.success('Maestro eliminado correctamente');
+      this.obtenerMaestros();
+    },
+    error: () => {
+      this.notificationService.error('No se pudo eliminar el maestro');
+    }
+  });
+}
 }

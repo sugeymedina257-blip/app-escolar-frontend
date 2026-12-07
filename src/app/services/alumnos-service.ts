@@ -1,6 +1,5 @@
-
 import { Injectable, inject } from '@angular/core';
-import { DatosAlumno, AlumnoApi } from '../interfaces/usuarios.interfaces';
+import { RegistroAlumno, ErroresFormulario, AlumnoApi } from '../interfaces/usuarios.interfaces';
 import { ValidatorService } from './tools/validator-service';
 import { ErrorsService } from './tools/errors-service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -19,40 +18,40 @@ export class AlumnosService {
   private authService = inject(AuthService);
 
   private getAuthHeaders(): HttpHeaders {
-  const token = this.authService.getSessionToken();
+    const token = this.authService.getSessionToken();
 
-  return token
-    ? new HttpHeaders({
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      })
-    : new HttpHeaders({
-        'Content-Type': 'application/json'
-      });
-}
-  
+    return token
+      ? new HttpHeaders({
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        })
+      : new HttpHeaders({
+          'Content-Type': 'application/json'
+        });
+  }
+
   // Inicializar los campos del alumno
-  public esquemaAlumno(): DatosAlumno {
+  public esquemaAlumno(): RegistroAlumno {
     return {
-      id: 0,
+      rol: 'alumno',
       matricula: '',
       first_name: '',
       last_name: '',
       email: '',
       password: '',
       confirmar_password: '',
-      fecha_nacimiento: '',
+      fecha_nacimiento: null,
       curp: '',
       rfc: '',
-      edad: 0,
+      edad: null,
       telefono: '',
       ocupacion: ''
     };
   }
 
   // Método para validar los datos del alumno
-  public validarAlumno(data: DatosAlumno): any {
-    let error: any = {};
+  public validarAlumno(data: RegistroAlumno, editar: boolean = false): ErroresFormulario {
+    let error: ErroresFormulario = {};
 
     // Validar matrícula: exactamente 9 dígitos
     if (!this.validatorService.required(data.matricula)) {
@@ -84,19 +83,21 @@ export class AlumnosService {
       error.email = this.errorsService.email;
     }
 
-      // Validar contraseña
-  if (!this.validatorService.required(data.password)) {
-    error.password = this.errorsService.required;
-  } else if (data.password.length < 8) {
-    error.password = 'La contraseña debe tener al menos 8 caracteres';
-  }
+    // Validar contraseña solamente al registrar
+    if (!editar) {
+      if (!this.validatorService.required(data.password)) {
+        error.password = this.errorsService.required;
+      } else if (data.password.length < 8) {
+        error.password = 'La contraseña debe tener al menos 8 caracteres';
+      }
 
-  // Validar confirmación de contraseña
-  if (!this.validatorService.required(data.confirmar_password)) {
-    error.confirmar_password = this.errorsService.required;
-  } else if (data.password !== data.confirmar_password) {
-    error.confirmar_password = 'Las contraseñas no coinciden';
-  }
+      // Validar confirmación de contraseña
+      if (!this.validatorService.required(data.confirmar_password)) {
+        error.confirmar_password = this.errorsService.required;
+      } else if (data.password !== data.confirmar_password) {
+        error.confirmar_password = 'Las contraseñas no coinciden';
+      }
+    }
 
     // Validar fecha de nacimiento
     if (!this.validatorService.required(data.fecha_nacimiento)) {
@@ -105,9 +106,8 @@ export class AlumnosService {
       error.fecha_nacimiento = this.errorsService.betweenDate;
     }
 
-      // Validar CURP: 18 caracteres y estructura
-      const curpRegex = /^[A-Z][AEIOU][A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9][0-9]$/i;
-    
+    // Validar CURP: 18 caracteres y estructura
+    const curpRegex = /^[A-Z][AEIOU][A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](?:AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9][0-9]$/i;
 
     if (!this.validatorService.required(data.curp)) {
       error.curp = this.errorsService.required;
@@ -153,19 +153,63 @@ export class AlumnosService {
   }
 
   // Método para registrar un nuevo alumno en el backend
-public registrarAlumno(data: DatosAlumno): Observable<any> {
-  return this.http.post<any>(
-    `${environment.url_api}/alumnos/`,
-    data,
-    { headers: this.getAuthHeaders() }
-  );
-}
+  public registrarAlumno(data: any): Observable<any> {
+    return this.http.post<any>(
+      `${environment.url_api}/alumnos/`,
+      data,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 
-// Método para obtener la lista de alumnos registrados
-public obtenerListaAlumnos(): Observable<AlumnoApi[]> {
-  return this.http.get<AlumnoApi[]>(
-    `${environment.url_api}/lista-alumnos/`,
-    { headers: this.getAuthHeaders() }
-  );
-}
+  // Método para obtener la lista de alumnos registrados
+  public obtenerListaAlumnos(): Observable<AlumnoApi[]> {
+    return this.http.get<AlumnoApi[]>(
+      `${environment.url_api}/lista-alumnos/`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+    // Método para obtener un alumno por su ID
+  public obtenerAlumnoPorID(id: number): Observable<AlumnoApi> {
+    return this.http.get<AlumnoApi>(
+      `${environment.url_api}/alumnos/?id=${id}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // Método para convertir los datos del alumno al formulario
+  public alumnoAFormulario(alumno: AlumnoApi): RegistroAlumno {
+    return {
+      ...this.esquemaAlumno(),
+      matricula: alumno.matricula,
+      first_name: alumno.user.first_name,
+      last_name: alumno.user.last_name,
+      email: alumno.user.email,
+      fecha_nacimiento: alumno.fecha_nacimiento
+        ? new Date(`${alumno.fecha_nacimiento}T00:00:00`)
+        : null,
+      curp: alumno.curp,
+      rfc: alumno.rfc,
+      edad: alumno.edad,
+      telefono: alumno.telefono,
+      ocupacion: alumno.ocupacion
+    };
+  }
+
+  // Método para actualizar los datos de un alumno
+  public actualizarAlumno(data: any): Observable<any> {
+    return this.http.put<any>(
+      `${environment.url_api}/alumnos/`,
+      data,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // Método para eliminar un alumno
+  public eliminarAlumno(id: number): Observable<any> {
+    return this.http.delete<any>(
+      `${environment.url_api}/alumnos/?id=${id}`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
 }

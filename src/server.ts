@@ -1,3 +1,4 @@
+// Contiene el servidor Node/Express que utiliza Angular SSR.
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,

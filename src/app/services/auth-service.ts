@@ -5,7 +5,8 @@ import { CookieService } from 'ngx-cookie-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
 import { environment } from '../../environments/environment';
-import { Observable } from 'rxjs';
+import { catchError, Observable, of } from 'rxjs';
+
 
 //Estas son variables para las cookies
 const session_cookie_name = 'sistema-escolar-token';
@@ -124,6 +125,12 @@ export class AuthService {
     return this.cookieService.get(user_complete_name_cookie_name);
   }
 
+  // Función para actualizar el nombre completo del usuario en la sesión
+  public actualizarNombreSesion(first_name: string, last_name: string): void {
+    const nombre = (first_name + " " + last_name).trim();
+    this.saveCookieValue(user_complete_name_cookie_name, nombre);
+  }
+
   // Funcion para obtener el id del usuario
   public getUserId(){
     return this.cookieService.get(user_id_cookie_name);
@@ -157,15 +164,33 @@ export class AuthService {
   }
 
   canSeeStudentItems(): boolean {
-    return this.isAdmin() || this.isTeacher() || this.isStudent();
+    return this.isAdmin();
   }
 
   canSeeHomeItem(): boolean {
     return this.isAdmin() || this.isTeacher();
   }
 
-  canSeeRegisterItem(): boolean {
+    canSeeRegisterItem(): boolean {
     return this.isAdmin() || this.isTeacher();
   }
 
+  // Las gráficas son estadísticas del sistema: solo administradores y maestros
+  canSeeGraphsItem(): boolean {
+    return this.isAdmin() || this.isTeacher();
+  }
+
+  // Valida contra el backend el token guardado en la cookie, antes de la primera navegación.
+  // Si el backend lo rechaza (401/403), el interceptor borra las cookies y el guard manda al login.
+  // Otros errores (red caída, 5xx) no cierran la sesión para no expulsar al usuario por fallos transitorios.
+  public verificarSesionInicial(): Observable<unknown> {
+    if (!this.getSessionToken()?.trim()) {
+      return of(null);
+    }
+
+    return this.http.get(`${environment.url_api}/verificar-sesion/`).pipe(
+      catchError(() => of(null))
+    );
+  }
+  
 }

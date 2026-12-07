@@ -48,8 +48,29 @@ export class AdminScreen implements OnInit {
     this.router.navigate(['registro-usuarios', 'administrador', idUser]);
   }
 
-  public delete(idUser: number): void {
-    // Pendiente: confirmar y llamar al servicio de eliminación
-    console.log('Eliminar administrador', idUser);
+    public delete(idUser: number): void {
+    const userId = Number(this.authService.getUserId());
+
+    if (userId === idUser) {
+      this.notificationService.error('No puedes desactivar tu propia cuenta');
+      return;
+    }
+
+    const confirmar = confirm('¿Estás seguro de que deseas desactivar este administrador?');
+
+    if (!confirmar) {
+      return;
+    }
+
+    this.administradoresService.desactivarAdmin(idUser).subscribe({
+      next: () => {
+        this.notificationService.success('Administrador desactivado correctamente');
+        this.obtenerAdmins();
+      },
+      error: (error) => {
+        console.error('Error al desactivar el administrador:', error);
+        this.notificationService.error('No se pudo desactivar el administrador');
+      }
+    });
   }
 }

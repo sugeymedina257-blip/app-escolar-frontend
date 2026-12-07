@@ -27,10 +27,10 @@ export class RegistroAdmin implements OnInit {
 
 
   //Declarar las variables para el formulario de registro
-  public admin: any = {};
-  public errors: any = {};
-  public editar: boolean = false;
-  public idUser: number = 0;
+    public admin: any = {};
+    public errors: any = {};
+    @Input() public editar: boolean = false;
+    @Input() public idUser: number = 0;
 
   //Variables para el campo de contraseña
   public hide_1: boolean = false;
@@ -40,11 +40,22 @@ export class RegistroAdmin implements OnInit {
 
   constructor() { }
 
-  ngOnInit(): void {
+    ngOnInit(): void {
     //Si el rol es administrador, se inicializa el objeto admin con los datos del usuario
     this.admin = this.administradoresService.esquemaAdmin();
     this.admin.rol = this.rol || 'administrador';
-    console.log('Datos del administrador:', this.admin);
+
+    if (this.editar && this.idUser) {
+      this.administradoresService.obtenerAdminPorID(this.idUser).subscribe({
+        next: (response) => {
+          this.admin = this.administradoresService.adminAFormulario(response);
+        },
+        error: (error) => {
+          console.error('Error al obtener los datos del administrador:', error);
+          this.notificationService.error('No se pudieron cargar los datos del administrador');
+        }
+      });
+    }
   }
 
   public regresar(): void {
@@ -109,8 +120,24 @@ export class RegistroAdmin implements OnInit {
     )
   }
 
-  public actualizar(){
+        public actualizar(): void {
+    this.errors = this.administradoresService.validarAdmin(this.admin, this.editar);
 
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+
+    this.administradoresService.actualizarAdmin(this.admin).subscribe({
+      next: (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Administrador actualizado correctamente');
+        this.regresar();
+      },
+      error: (error) => {
+        console.error('Error al actualizar el administrador:', error);
+        this.notificationService.error('Error al actualizar el administrador');
+      }
+    });
   }
 
   public soloLetras(event: KeyboardEvent): void {

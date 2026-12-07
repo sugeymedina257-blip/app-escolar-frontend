@@ -124,6 +124,33 @@ export class AlumnosScreen implements OnInit {
   }
 
   public delete(idAlumno: number, idUsuario: number): void {
-    // Pendiente: confirmar y llamar al servicio de eliminación
+  const userId = Number(this.authService.getUserId());
+
+  if (this.rol !== 'administrador') {
+    this.notificationService.error('No tienes permisos para eliminar alumnos');
+    return;
+  }
+
+  if (userId === idUsuario) {
+    this.notificationService.error('No puedes eliminar tu propio registro');
+    return;
+  }
+
+  const confirmar = confirm('¿Estás seguro de que deseas eliminar este alumno?');
+
+  if (!confirmar) {
+    return;
+  }
+
+  this.alumnosService.eliminarAlumno(idAlumno).subscribe({
+    next: () => {
+      this.notificationService.success('Alumno eliminado correctamente');
+      this.obtenerAlumnos();
+    },
+    error: (error) => {
+      console.error('Error al eliminar el alumno:', error);
+      this.notificationService.error('No se pudo eliminar el alumno');
+    }
+  });
   }
 }
